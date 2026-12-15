@@ -35,7 +35,7 @@ bun --no-env-file run worker:deploy --dry-run
 
 ## Deployment
 
-Pushing to GitHub does not deploy either runtime. The Bun process reads `.env`; the Worker reads Cloudflare bindings and uses `.dev.vars` for local development. `wrangler.jsonc` defines the Worker route; setting `DOMAIN` does not change it. `scripts/deploy-worker.mjs` loads deployment settings and `scripts/discord-app.mjs` gets the signing public key from the configured Discord app. Deploying handler code and registering a changed slash manifest are separate steps. The gateway uses `deploy/systemd/syndication-gateway.service` and needs a restart to load new code
+Workers Builds deploys the Worker on pushes to the production branch. The gateway is deployed separately. The Bun process reads `.env`; the Worker reads Cloudflare bindings and uses `.dev.vars` for local development. `cloudflare.config.ts` defines the custom domain; setting `DOMAIN` does not change it. `scripts/deploy-worker.mjs` loads deployment settings and `scripts/discord-app.mjs` gets the signing public key from the configured Discord app. Deploying handler code and registering a changed slash manifest are separate steps. The gateway uses `deploy/systemd/syndication-gateway.service` and needs a restart to load new code
 
 See [DEPLOY.md](DEPLOY.md) for setup. Use placeholders in examples and keep live tokens and `.env` out of Git. Do not deploy, restart the gateway, or register live commands as part of a local check
 

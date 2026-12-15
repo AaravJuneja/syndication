@@ -37,19 +37,19 @@ systemctl --user restart syndication-gateway.service
 
 ## Cloudflare Worker
 
-Install Node.js 22.12 or newer for Wrangler
+Install a current Node.js LTS release for `cf`
 
-1. In `wrangler.jsonc`, choose a Worker `name` and replace the route's `pattern`
-   with a hostname you manage in Cloudflare. To use `workers.dev` instead,
-   remove `routes` and set `workers_dev` to `true`
+1. In `cloudflare.config.ts`, choose a Worker `name` and replace `domains`
+   with the hostname you manage in Cloudflare. To use `workers.dev` instead,
+   remove `domains` and set `workersDev` to `true`
 2. Set `DOMAIN` in `.env` to the resulting HTTPS URL, with no path. Setting
-   `DOMAIN` does not change the route in `wrangler.jsonc`
+   `DOMAIN` does not change the domain in `cloudflare.config.ts`
 3. Deploy the Worker and set the same Turso token as a Worker secret:
 
    ```sh
-   bun run wrangler login
+   bun run cf auth login
    bun run worker:deploy
-   bun run wrangler secret put TURSO_AUTH_TOKEN
+   bun run cf workers secrets update TURSO_AUTH_TOKEN
    ```
 
 4. In the Discord Developer Portal, set the Interactions Endpoint URL to your
