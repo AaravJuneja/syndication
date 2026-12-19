@@ -4,10 +4,10 @@ Syndication is a Discord bot and a URL shortener. It has two runtimes: a Bun pro
 
 ## Runtime map
 
-- `src/index.js` starts the Bun process. `RUN_MODE=gateway` starts Discord, `links` starts the Express server, and `both` starts both. `src/config.js` reads local settings and `src/db.js` opens the database before either service starts
+- `src/index.js` starts the Bun process. `RUN_MODE=gateway` starts Discord, `links` starts the Bun HTTP server, and `both` starts both. `src/config.js` reads local settings and `src/db.js` opens the database before either service starts
 - `src/events/MessageCreate.js` filters messages, checks the prefix allowlist when configured, maps `baller` to the configured prefix, and calls `src/fun/` handlers in order. The first handler that returns `true` wins. `memes.js` runs after the command handlers for exact-match replies. `src/events/GuildMemberAdd.js` handles optional welcome messages
 - `worker.js` is the Cloudflare entry point. It serves the landing page, `/health`, public short links, and `POST /interactions`. The latter verifies Discord's Ed25519 signature over the timestamp and raw body, answers pings, then checks `ALLOWED_USERS` before dispatching commands. Database commands defer the reply and finish through `ctx.waitUntil`
-- `src/http.js` is the Express fallback for redirects and health checks. It does not handle Discord interactions
+- `src/http.js` is the Bun fallback for redirects and health checks. It does not handle Discord interactions
 
 ## Commands and shared code
 
@@ -31,7 +31,7 @@ bun --no-env-file run check
 bun --no-env-file run worker:deploy --dry-run
 ```
 
-`check` runs TypeScript with `checkJs` and emits nothing. `tests/runtime.test.js` signs Discord requests locally, mocks Turso for the Worker, and exercises the Express app with SQLite. Cipher ranking and layered decoding have separate regression tests in `tests/identify.test.js` and `tests/bacon-layers.test.js`. Tests do not need production credentials
+`check` runs TypeScript with `checkJs` and emits nothing. `tests/runtime.test.js` signs Discord requests locally, mocks Turso for the Worker, and exercises the Bun HTTP server with SQLite. Cipher ranking and layered decoding have separate regression tests in `tests/identify.test.js` and `tests/bacon-layers.test.js`. Tests do not need production credentials
 
 ## Deployment
 

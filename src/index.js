@@ -1,5 +1,4 @@
 require("dotenv").config({ quiet: true });
-const { once } = require("node:events");
 const { Client, Events, GatewayIntentBits } = require("discord.js");
 const config = require("./config");
 
@@ -15,7 +14,7 @@ async function start() {
   }
 
   const { db, initDb } = require("./db");
-  /** @type {import('node:http').Server | undefined} */
+  /** @type {ReturnType<typeof import('./http').startLinkServer> | undefined} */
   let server;
   /** @type {Client | undefined} */
   let client;
@@ -25,7 +24,7 @@ async function start() {
     stopping = true;
     await Promise.allSettled([
       client?.destroy(),
-      server?.listening ? new Promise((resolve) => server.close(resolve)) : undefined,
+      server?.stop(),
     ]);
     db.close();
   }
@@ -35,11 +34,9 @@ async function start() {
     await initDb();
     if (stopping) return;
     if (http) {
-      const { createApp } = require("./http");
-      server = createApp(db).listen(config.port, config.host);
-      await once(server, "listening");
-      const address = server.address();
-      console.log("Short links live on port " + (typeof address === "object" ? address.port : config.port));
+      const { startLinkServer } = require("./http");
+      server = startLinkServer(db, { port: config.port, hostname: config.host });
+      console.log("Short links live on port " + server.port);
     }
     if (gateway && !stopping) {
       client = new Client({

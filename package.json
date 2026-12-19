@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Syndication - link shortener and meme bot for squeakyfiddlepro.me",
   "main": "src/index.js",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "start": "bun src/index.js",
     "dev": "bun --watch src/index.js",
@@ -17,17 +18,16 @@
   "dependencies": {
     "@libsql/client": "^0.18.0",
     "discord.js": "^14.28.1",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "dotenv": "^18.0.10"
   },
   "engines": {
     "node": ">=22.12.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "bun-types": "^1.4.5",
-    "cf": "1.1.0",
-    "typescript": "^7.0.2",
-    "wrangler": "^4.173.1"
+    "bun-types": "^1.5.0",
+    "cf": "1.2.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
   }
 }

@@ -1,7 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, mock, spyOn } from "bun:test";
 import { createClient } from "@libsql/client";
-import { once } from "node:events";
-import { createApp } from "../src/http.js";
+import { startLinkServer } from "../src/http.js";
 import { INSERT_LINK, linkTarget, validNewSlug } from "../src/shortlinks.js";
 import worker from "../worker.js";
 
@@ -112,27 +111,30 @@ describe("Worker", () => {
   });
 });
 
-describe("Node short links", () => {
+describe("Bun short links", () => {
   it("resolves existing slugs and reports missing and unavailable links separately", async () => {
     const db = createClient({ url: "file::memory:" });
     await db.execute("CREATE TABLE links (backlink TEXT PRIMARY KEY, name TEXT, link TEXT, date TEXT)");
     await db.execute({ sql: INSERT_LINK, args: ["example", "Example", "https://example.com", "2026-01-01"] });
-    const server = createApp(db).listen(0, "127.0.0.1");
-    await once(server, "listening");
+    const server = startLinkServer(db, { port: 0, hostname: "127.0.0.1" });
     try {
-      const address = server.address();
-      if (!address || typeof address === "string") throw new Error("Expected a TCP listener");
-      const base = "http://127.0.0.1:" + address.port;
-      const hit = await fetch(base + "/example", { redirect: "manual" });
+      const get = (path, method = "GET") => fetch(new URL(path, server.url), { method, redirect: "manual" });
+      const hit = await get("/example");
       expect(hit.status).toBe(302);
       expect(hit.headers.get("location")).toBe("https://example.com/");
-      expect((await fetch(base + "/missing", { redirect: "manual" })).status).toBe(404);
+      const head = await get("/example/", "HEAD");
+      expect(head.status).toBe(302);
+      expect(await head.text()).toBe("");
+      expect((await get("/INTERACTIONS/", "POST")).status).toBe(405);
+      expect((await get("/%xy")).status).toBe(400);
+      expect((await get("/example%2Fother")).status).toBe(404);
+      expect((await get("/missing")).status).toBe(404);
       db.close();
-      expect((await fetch(base + "/example", { redirect: "manual" })).status).toBe(503);
-      expect(await (await fetch(base + "/health")).text()).toBe("ok");
+      expect((await get("/example")).status).toBe(503);
+      expect(await (await get("/Health/")).text()).toBe("ok");
     } finally {
       db.close();
-      await new Promise((resolve) => server.close(resolve));
+      await server.stop(true);
     }
   });
 
